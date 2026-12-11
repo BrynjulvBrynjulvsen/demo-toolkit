@@ -1,0 +1,12 @@
+{
+  "name": "demo-browser-local",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "description": "Local development name; release scope and license pending",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "files": ["dist", "bin", "README.md"],
+  "exports": { "./*": "./dist/*" },
+  "bin": { "demo-browser-assets": "bin/assets.mjs" }
+}

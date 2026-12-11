@@ -1,0 +1,12 @@
+{
+  "name": "demo-toolkit-development",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "pack:browser": "npm pack ./packages/browser"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}
