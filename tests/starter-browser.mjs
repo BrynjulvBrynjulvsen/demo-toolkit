@@ -1,0 +1,50 @@
+// Live UI check against an explicitly supplied, dedicated starter URL. This sends records.
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+const base = process.env.STARTER_URL;
+if (!base) throw new Error('Set STARTER_URL to the dedicated verification starter; this test sends records');
+const expected = Number(process.env.DEMO_EXPECTED_PARTITION ?? 2);
+const browser = await chromium.launch(process.env.BROWSER_EXECUTABLE ? { executablePath:process.env.BROWSER_EXECUTABLE } : {});
+try {
+  const page = await browser.newPage({ viewport:{ width:1280, height:720 } });
+  const errors = [], requests = [], sockets = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => { if (request.method() === 'POST') requests.push(request.url()); });
+  page.on('websocket', socket => sockets.push(socket.url()));
+  await page.goto(base);
+  await page.waitForSelector('.reveal.ready');
+  await page.locator('.navigate-right').click();
+  await page.waitForTimeout(1000);
+  await page.waitForFunction(() => !document.querySelector('#send button').disabled);
+  assert.equal(requests.length, 0);
+  assert.equal(sockets.length, 1);
+  const value = `live-browser-${Date.now()}`;
+  await page.locator('input[name=value]').fill(value);
+  await page.locator('#send button').click();
+  await page.waitForFunction(expected => document.querySelector('#ack').textContent.includes(`acknowledged partition ${expected}`), expected);
+  await page.waitForFunction(value => document.querySelector('#records').textContent.includes(value), value);
+  assert.equal(requests.length, 1);
+  await mkdir('test-results', { recursive:true });
+  await page.screenshot({ path:`test-results/starter-observe-${expected}-1280.png` });
+  await page.locator('.navigate-right').click();
+  await page.waitForTimeout(1000);
+  await page.locator('#source-code summary').click();
+  await page.waitForTimeout(200);
+  const source = await (await page.request.get(base + '/api/lesson/source')).text();
+  assert.equal(await page.locator('#source-code code').textContent(), source);
+  assert(source.includes(expected === 0 ? 'fun partitionFor(key: String): Int = 0' : 'Math.floorMod(key.hashCode(), 3)'));
+  await page.screenshot({ path:`test-results/starter-source-${expected}-1280.png` });
+  await page.setViewportSize({ width:1440, height:900 });
+  await page.screenshot({ path:`test-results/starter-source-${expected}-1440.png` });
+  await page.locator('.navigate-left').click();
+  assert.equal(sockets.length, 1);
+  assert.equal(requests.length, 1);
+  // Lost command response is an unknown outcome, not success or a retry trigger.
+  await page.route('**/api/lesson/messages', route => route.abort('failed'));
+  await page.locator('#send button').click();
+  await page.waitForFunction(() => document.querySelector('#ack').textContent.includes('outcome may be unknown'));
+  assert.equal(requests.length, 2);
+  assert.deepEqual(errors, []);
+  console.log(`PASS live starter browser: partition ${expected}, acknowledgment + observation, actual source, passive navigation, unknown outcome, layouts.`);
+} finally { await browser.close(); }

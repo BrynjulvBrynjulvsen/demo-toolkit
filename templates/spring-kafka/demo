@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+# Each generated checkout owns a distinct project. Never inherit another project's name.
+project="__PROJECT_NAME__-$(pwd -P | cksum | awk '{print $1}')"
+compose() { docker compose --project-name "$project" -f compose.yml "$@"; }
+[[ $# -ge 1 ]] || { echo 'Usage: ./demo doctor|up|status|verify|down|reset --delete-demo-data|infra' >&2; exit 2; }
+action=$1; shift
+case "$action" in
+  doctor)
+    [[ $# == 0 ]] || exit 2
+    docker version --format 'Docker server: {{.Server.Version}}'
+    docker compose version
+    compose config --quiet
+    echo "Project: $project; HTTP port: ${DEMO_HTTP_PORT:-18080}"
+    if command -v lsof >/dev/null; then
+      lsof -nP -iTCP:"${DEMO_HTTP_PORT:-18080}" -sTCP:LISTEN || true
+    else
+      echo 'lsof unavailable: host listener inspection skipped.'
+    fi
+    echo 'Listener/port conflicts are reported by Docker on up. First build needs internet; runtime uses local assets.'
+    ;;
+  up)
+    [[ $# == 0 ]] || exit 2
+    compose up -d --build app
+    compose --profile verify run --build --rm --no-deps checker --ready-only
+    echo "Open http://localhost:${DEMO_HTTP_PORT:-18080}. No lesson records were produced."
+    ;;
+  infra)
+    [[ $# == 0 ]] || exit 2
+    docker compose --project-name "$project" -f compose.yml -f compose.host.yml up -d init-topics
+    ;;
+  status) [[ $# == 0 ]] || exit 2; compose ps --all ;;
+  down) [[ $# == 0 ]] || exit 2; compose down ;;
+  reset)
+    [[ $# == 1 && $1 == --delete-demo-data ]] || { echo 'Use ./demo reset --delete-demo-data to delete only this checkout’s data.' >&2; exit 2; }
+    compose down --volumes
+    ;;
+  verify)
+    [[ $# == 0 ]] || exit 2
+    project="__PROJECT_NAME__-verify-$(date +%s)-$$"
+    export DEMO_HTTP_PORT=0
+    cleanup() { compose --profile verify down --volumes --remove-orphans; }
+    trap cleanup EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    echo "Verifying on fresh disposable project $project"
+    compose up -d --build app
+    compose --profile verify run --build --rm --no-deps checker
+    ;;
+  *) echo "Unknown command: $action" >&2; exit 2 ;;
+esac

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__PROJECT_NAME__ · Kafka partitioning</title>
+<link rel="stylesheet" href="/toolkit/vendor/reveal/reveal.css">
+<link rel="stylesheet" href="/toolkit/css/theme.css">
+<link rel="stylesheet" href="/lesson.css"></head>
+<body><div class="reveal"><div class="slides">
+<section><p class="eyebrow">Live Kafka lesson</p><h1>Where will this record go?</h1>
+<p>Predict → run → observe → inspect the actual code → change one thing.</p>
+<p>One broker, three partitions, and an application-owned partition policy.</p>
+<p class="note">Use the arrow controls to begin. Navigation never sends records.</p></section>
+<section><h2>Predict, then send</h2>
+<p>For the same key, will two sends reach the same partition?</p>
+<div id="source-status"></div>
+<form id="send"><label>Key <input name="key" value="customer-42" maxlength="128" required></label>
+<label>Value <input name="value" value="hello" maxlength="1024" required></label>
+<button disabled>Send one record</button></form>
+<div class="evidence"><div><h3>Broker acknowledgment</h3><p id="ack" role="status">No send attempted.</p></div>
+<div><h3>Independent observer</h3><ol id="records"><li>No records observed in this browser.</li></ol></div></div>
+<p class="note">Showing at most 20 live observations. Acknowledgment is not consumption, processing or commit proof. Reconnection cannot recover missed browser events.</p></section>
+<section><h2>Inspect and change</h2>
+<p>This is the Kotlin source packaged with the running application.</p><div id="source-code"></div>
+<p>Change <code>partitionFor</code> to <code>= 0</code>, rebuild with <code>./demo up</code>, reload this page, and predict again.</p>
+<p class="note">This lesson selects a partition explicitly. It does not demonstrate Kafka's default key partitioner. Keep the partition count at three.</p></section>
+</div></div><script type="module" src="/lesson.js"></script></body></html>

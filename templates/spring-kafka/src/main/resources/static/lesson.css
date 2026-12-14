@@ -1,0 +1,12 @@
+.eyebrow { color:var(--accent); font-size:.7em; letter-spacing:.1em; }
+.note { font-size:.65em; color:var(--muted); }
+#send { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; margin:1rem 0; }
+#send label { display:grid; gap:.3rem; font-size:.7em; }
+#send input { max-width:16rem; }
+#send button { font-size:.8em; }
+.evidence { display:grid; grid-template-columns:1fr 1.2fr; gap:2rem; font-size:.7em; }
+.evidence h3 { margin:.5em 0; }
+#ack { overflow-wrap:anywhere; }
+#records { max-height:9rem; overflow:auto; padding-left:1.4em; }
+#records li { overflow-wrap:anywhere; margin-bottom:.4em; }
+.demo-code-inspector pre { max-height:17rem; font-size:.6em; }

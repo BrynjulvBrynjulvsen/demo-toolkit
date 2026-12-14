@@ -1,0 +1,31 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: __PROJECT_NAME__
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    consumer:
+      group-id: partition-lesson-observer
+      auto-offset-reset: latest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        allow.auto.create.topics: false
+    listener:
+      ack-mode: batch
+      missing-topics-fatal: true
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        max.block.ms: 5000
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        retries: 0
+demo:
+  topics: [partition-lesson]
+  default-topic: partition-lesson
+  allowed-origins: ${DEMO_ALLOWED_ORIGINS:http://localhost:18080,http://127.0.0.1:18080}

@@ -1,0 +1,4 @@
+# Optional host JVM development; never needed for the container path.
+services:
+  kafka:
+    ports: ["127.0.0.1:${DEMO_KAFKA_PORT:-19092}:19092"]

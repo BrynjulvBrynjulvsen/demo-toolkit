@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!settings.gradle.kts
+!build.gradle.kts
+!src/
+!src/**
+!vendor/
+!vendor/maven/
+!vendor/maven/**
+!Dockerfile.checker
+!scripts/
+!scripts/verify.mjs

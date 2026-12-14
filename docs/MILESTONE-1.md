@@ -1,7 +1,9 @@
 # First milestone implementation plan
 
-Status: work package 1 implemented locally, 2026-12-10. Publication and consumer
-adoption remain pending; see CONTEXT.md for actual verification.
+Status: work package 1 implemented locally; work package 2 publication structure
+and isolated staging checks implemented, 2026-12-11. Public release is explicitly
+deferred. Work package 3 now has a standalone starter using copied staged artifacts;
+existing-consumer adoption remains pending. See CONTEXT.md for verification.
 
 Deliver one complete adoption path: a new author creates a standalone Spring/Kafka
 demo, runs it with Docker Compose, observes a real interaction, inspects the code
@@ -73,6 +75,12 @@ the distributed file set contains no demo content or backend configuration.
 
 ## Work package 2 Kafka backend release
 
+Local structure is implemented in kafka-demo for
+`no.brynjulvsen:kafka-demo-backend:0.1.0-dev.0`, including binary/sources, publication
+metadata and isolated Gradle/POM consumer checks. The namespace follows the owner's
+brynjulvsen.no domain. Public release is deferred by request; the acceptance criteria
+below remain the eventual release goal, not a claim that staging is public.
+
 In kafka-demo, publish a versioned Kafka backend artifact and source artifact to a
 public Maven repository accessible without consumer credentials. Confirm an
 authorized namespace rather than assuming ownership of existing io.bekk coordinates.
@@ -91,6 +99,13 @@ build configuration changes. A published browser package alone does not satisfy
 the standalone starter requirement.
 
 ## Work package 3 Standalone starter
+
+The local-staging implementation lives in templates/spring-kafka with an explicit
+artifact-copy generator and a real Docker/browser acceptance script. See
+[the starter guide](SPRING-KAFKA-STARTER.md). Generated projects carry their own Maven
+artifact copies and browser archive/lock/assets until public artifacts are available.
+This interim mode is authorized for work package 3; final release acceptance still
+requires public registry dependencies.
 
 Create a minimal Spring/Kotlin Kafka partitioning lesson using the released backend
 and browser package. Show explicit production, actual broker acknowledgment and
@@ -196,8 +211,8 @@ processing, commit and checkpoint claims require their own evidence.
 
 - [ ] One browser package is publicly installable with pinned runtime assets and attribution.
 - [ ] The Kafka backend is independently consumable as a released artifact.
-- [ ] A generated starter works from a single checkout using the documented commands.
-- [ ] The tutorial demonstrates real execution and an inspectable, editable code path.
+- [x] A generated starter works from a single checkout using the documented commands (local staged artifacts; public-release acceptance pending).
+- [x] The tutorial demonstrates real execution and an inspectable, editable code path.
 - [ ] Kafka lessons and Flink consume the same published browser version.
 - [ ] Both consumers exercise shared behavior as well as shared asset delivery.
 - [ ] Consumer builds and runtimes require no sibling sources.
